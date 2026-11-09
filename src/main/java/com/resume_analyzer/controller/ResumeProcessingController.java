@@ -1,11 +1,10 @@
 package com.resume_analyzer.controller;
 
+import com.resume_analyzer.dto.ProcessResultResponse;
 import com.resume_analyzer.service.ResumeProcessingService;
 import com.resume_analyzer.service.ResumeZipProcessingService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -19,101 +18,138 @@ public class ResumeProcessingController {
     private final ResumeProcessingService resumeProcessingService;
     private final ResumeZipProcessingService resumeZipProcessingService;
 
-    /* ===================== MULTIPLE PDF UPLOAD ===================== */
+    /* ================= PDF PREVIEW ================= */
+
     @PostMapping(
-            value = "/upload",
+            value = "/preview",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
-            produces = MediaType.APPLICATION_OCTET_STREAM_VALUE
+            produces = MediaType.APPLICATION_JSON_VALUE
     )
-    public ResponseEntity<byte[]> uploadAndProcess(
+    public ProcessResultResponse previewResults(
 
             @RequestPart("files") MultipartFile[] files,
 
-            @RequestPart(value = "jd", required = false) String jdJson,
+            @RequestPart(value = "jd", required = false) String jdText,
 
             @RequestPart(value = "jdFile", required = false) MultipartFile jdFile,
 
             @RequestParam(value = "minConfidence", required = false)
             Double minConfidence
-    ) throws Exception {
+    ) {
 
-        if (files == null || files.length == 0) {
-            throw new IllegalArgumentException("No resume files uploaded");
-        }
+        String finalJd = resolveJd(jdText, jdFile);
 
-        String finalJd = resolveJd(jdJson, jdFile);
-        double confidence = minConfidence != null ? minConfidence : 0.0;
-
-        byte[] excel =
-                resumeProcessingService.process(files, finalJd, confidence);
-
-        return ResponseEntity.ok()
-                .header(
-                        HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=ranked_candidates.xlsx"
-                )
-                .header(HttpHeaders.CACHE_CONTROL, "no-cache, no-store, must-revalidate")
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .body(excel);
+        return resumeProcessingService.preview(
+                files,
+                finalJd,
+                minConfidence
+        );
     }
 
-    /* ===================== ZIP UPLOAD ===================== */
+    /* ================= ZIP PREVIEW ================= */
+
     @PostMapping(
-            value = "/upload-zip",
+            value = "/preview-zip",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
-            produces = MediaType.APPLICATION_OCTET_STREAM_VALUE
+            produces = MediaType.APPLICATION_JSON_VALUE
     )
-    public ResponseEntity<byte[]> uploadZip(
+    public ProcessResultResponse previewZip(
 
             @RequestPart("file") MultipartFile zip,
 
-            @RequestPart(value = "jd", required = false) String jdJson,
+            @RequestPart(value = "jd", required = false) String jdText,
 
             @RequestPart(value = "jdFile", required = false) MultipartFile jdFile,
 
             @RequestParam(value = "minConfidence", required = false)
             Double minConfidence
-    ) throws Exception {
+    ) {
 
-        if (zip == null || zip.isEmpty()) {
-            throw new IllegalArgumentException("ZIP file is required");
-        }
+        String finalJd = resolveJd(jdText, jdFile);
 
-        String finalJd = resolveJd(jdJson, jdFile);
-        double confidence = minConfidence != null ? minConfidence : 0.0;
-
-        byte[] excel =
-                resumeZipProcessingService.processZip(
+        return new ProcessResultResponse(
+                resumeZipProcessingService.previewZip(
                         zip,
                         finalJd,
-                        confidence
-                );
-
-        return ResponseEntity.ok()
-                .header(
-                        HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=ranked_candidates.xlsx"
+                        minConfidence
                 )
-                .header(HttpHeaders.CACHE_CONTROL, "no-cache, no-store, must-revalidate")
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .body(excel);
+        );
     }
 
-    /* ===================== JD RESOLUTION ===================== */
-    private String resolveJd(String jdJson, MultipartFile jdFile)
-            throws Exception {
+    /* ================= JD RESOLUTION ================= */
 
-        if (jdJson != null && !jdJson.isBlank()) {
-            return jdJson;
+    private String resolveJd(String jdText, MultipartFile jdFile) {
+
+        if (jdText != null && !jdText.isBlank()) {
+            return jdText;
         }
 
         if (jdFile != null && !jdFile.isEmpty()) {
-            return new String(
-                    jdFile.getBytes(),
-                    StandardCharsets.UTF_8
-            );
+            try {
+                return new String(
+                        jdFile.getBytes(),
+                        StandardCharsets.UTF_8
+                );
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to read JD file", e);
+            }
         }
 
         throw new IllegalArgumentException("Job Description is required");
+    }
+
+    /* ================= PDF EXCEL DOWNLOAD ================= */
+    @PostMapping(
+            value = "/download",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
+            produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    public byte[] downloadExcel(
+
+            @RequestPart("files") MultipartFile[] files,
+
+            @RequestPart(value = "jd", required = false) String jdText,
+
+            @RequestPart(value = "jdFile", required = false) MultipartFile jdFile,
+
+            @RequestParam(value = "minConfidence", required = false)
+            Double minConfidence
+    ) {
+
+        String finalJd = resolveJd(jdText, jdFile);
+
+        return resumeProcessingService.process(
+                files,
+                finalJd,
+                minConfidence
+        );
+    }
+
+
+    /* ================= ZIP EXCEL DOWNLOAD ================= */
+    @PostMapping(
+            value = "/download-zip",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
+            produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    public byte[] downloadZipExcel(
+
+            @RequestPart("file") MultipartFile zip,
+
+            @RequestPart(value = "jd", required = false) String jdText,
+
+            @RequestPart(value = "jdFile", required = false) MultipartFile jdFile,
+
+            @RequestParam(value = "minConfidence", required = false)
+            Double minConfidence
+    ) {
+
+        String finalJd = resolveJd(jdText, jdFile);
+
+        return resumeZipProcessingService.processZip(
+                zip,
+                finalJd,
+                minConfidence
+        );
     }
 }

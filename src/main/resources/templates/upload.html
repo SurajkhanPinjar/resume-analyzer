@@ -14,10 +14,11 @@
 <!-- COMMON NAVBAR -->
 <div th:replace="~{fragments/navbar :: body}"></div>
 
-<!-- CONTENT -->
 <div class="container mt-5">
+
     <h3 class="fw-bold mb-4">Upload Resumes</h3>
 
+    <!-- ================= FORM ================= -->
     <form id="uploadForm" novalidate>
 
         <!-- RESUME FILE INPUT -->
@@ -32,6 +33,7 @@
                     accept=".pdf,.zip"
                     multiple
                     required>
+
             <div class="form-text">
                 Upload multiple PDFs OR a single ZIP file
             </div>
@@ -40,7 +42,7 @@
             </div>
         </div>
 
-        <!-- JD TYPE SELECTION -->
+        <!-- JD TYPE -->
         <div class="mb-3">
             <label class="form-label fw-semibold">
                 Job Description Type
@@ -120,7 +122,7 @@
 
         <!-- SUBMIT -->
         <button class="btn btn-primary" type="submit">
-            Process & Download Excel
+            Process & Preview Results
         </button>
 
         <!-- LOADER -->
@@ -128,13 +130,41 @@
             Processing… please wait ⏳
         </div>
 
-        <!-- ERROR (future use) -->
-        <div id="error" class="alert alert-danger mt-3 d-none"></div>
-
     </form>
+
+    <!-- ================= RESULTS ================= -->
+    <hr class="my-5">
+
+    <div id="resultsSection" class="d-none">
+        <h4 class="fw-bold mb-3">Ranked Candidates</h4>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Score</th>
+                    <th>Confidence</th>
+                    <th>Recommendation</th>
+                </tr>
+                </thead>
+                <tbody id="resultsTableBody"></tbody>
+            </table>
+        </div>
+
+        <button
+                class="btn btn-success mt-3"
+                id="downloadExcelBtn">
+            Download Excel
+        </button>
+    </div>
+
 </div>
 
-<!-- JS -->
+<!-- ================= JS ================= -->
 <script src="/js/upload.js"></script>
 
 <!-- JD TOGGLE -->

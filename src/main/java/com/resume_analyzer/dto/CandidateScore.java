@@ -1,23 +1,23 @@
 package com.resume_analyzer.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.List;
 
-@Data
-@JsonIgnoreProperties(ignoreUnknown = true)
+@Getter
+@Setter
 public class CandidateScore {
 
     private String candidateId;
     private String name;
+    private String email;
+    private String phone;
 
     private Integer overallScore;
     private Double confidence;
 
     private List<String> strengths;
     private List<String> gaps;
-
     private String recommendation;
-    private double minConfidence;
 }
