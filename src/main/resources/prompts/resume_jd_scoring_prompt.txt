@@ -18,7 +18,7 @@ Return ONLY valid JSON in the following format (no extra text, no markdown):
 
 {
   "overallScore": number,
-  "confidence": number between 0 and 1,x
+  "confidence": number between 0 and 1,
   "strengths": [string],
   "gaps": [string],
   "recommendation": string

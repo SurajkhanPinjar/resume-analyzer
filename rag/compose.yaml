@@ -1,0 +1,13 @@
+services:
+  vectors:
+    image: pgvector/pgvector:pg17
+    ports: ["127.0.0.1:55432:5432"]
+    environment:
+      POSTGRES_USER: resume
+      POSTGRES_PASSWORD: ${RAG_PG_PASSWORD:?set RAG_PG_PASSWORD}
+      POSTGRES_DB: resume
+    volumes:
+      - vectors:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+volumes:
+  vectors:

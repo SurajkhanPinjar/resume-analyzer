@@ -14,4 +14,6 @@ public class AiScoreResponse {
     private List<String> strengths;
     private List<String> gaps;
     private String recommendation;
+    private String retrievalMode;
+    private List<com.resume_analyzer.service.ResumeRetrieval.Passage> evidence;
 }

@@ -24,6 +24,12 @@
 	</properties>
 
 	<dependencies>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.10</version>
+            <scope>runtime</scope>
+        </dependency>
 
 		<!-- 🌐 WEB -->
 		<dependency>

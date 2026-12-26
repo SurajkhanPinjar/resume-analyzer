@@ -1,0 +1,7 @@
+cd /Users/surajkhanpinjar/Java_Project/APIs/resume-analyzer
+
+git apply /Users/surajkhanpinjar/.codex/.chatgpt-projects/g-p-69f863afda30819183e42f3283b81455/resume-rag.patch
+
+ollama pull nomic-embed-text
+
+mvn spring-boot:run

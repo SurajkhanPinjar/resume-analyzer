@@ -3,14 +3,12 @@ package com.resume_analyzer.service;
 import com.resume_analyzer.dto.AiScoreResponse;
 import com.resume_analyzer.dto.CandidateScore;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class BulkScoringService {
@@ -31,11 +29,7 @@ public class BulkScoringService {
                                         .scoreAsync(resume, jdText)
                                         .thenApply(ai ->
                                                 mapToCandidate(resume, ai))
-                                        .exceptionally(ex -> {
-                                            // 🔥 Log but don't fail pipeline
-                                            ex.printStackTrace();
-                                            return fallbackCandidate(resume);
-                                        })
+                                        .exceptionally(ex -> fallbackCandidate(resume))
                         )
                         .toList();
 
@@ -59,7 +53,6 @@ public class BulkScoringService {
             AiScoreResponse ai) {
 
         CandidateScore cs = new CandidateScore();
-        log.info("Mapped candidate: {}", cs);
         cs.setCandidateId((String) resume.get("candidateId"));
         cs.setName((String) resume.get("name"));
         cs.setEmail((String) resume.getOrDefault("email", ""));
@@ -70,7 +63,8 @@ public class BulkScoringService {
         cs.setStrengths(ai.getStrengths());
         cs.setGaps(ai.getGaps());
         cs.setRecommendation(ai.getRecommendation());
-        log.info("Mapped candidate: {}", cs);
+        cs.setEvidence(ai.getEvidence());
+        cs.setRetrievalMode(ai.getRetrievalMode());
 
         return cs;
     }
